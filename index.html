@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimning izi? - Botirov Boburjon</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --accent: #f59e0b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        header .author {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        main {
+            flex: 1;
+            max-width: 600px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .footprint-display {
+            font-size: 5rem;
+            margin: 20px 0;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px dashed var(--primary);
+            display: inline-block;
+            min-width: 150px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            background: #0f172a;
+            border: 2px solid var(--primary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .score-board {
+            margin-top: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #182234;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        .btn-reset {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🐾 Kimning izi?</h1>
+        <div class="author">Muallif: Botirov Boburjon</div>
+    </header>
+
+    <main>
+        <div class="game-card" id="game-container">
+            <h2>Ushbu iz qaysi hayvonga tegishli?</h2>
+            <div class="footprint-display" id="footprint">🐾</div>
+            <div class="options-grid" id="options"></div>
+            <div class="score-board">Ball: <span id="score">0</span></div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; Kimning izi? Interaktiv O'yini. Muallif: <strong>Botirov Boburjon</strong>
+    </footer>
+
+    <script>
+        const questions = [
+            { footprint: "🐾", animal: "Ayiq / It", options: ["Ayiq / It", "Qush", "Ot", "Ilan"], correct: 0 },
+            { footprint: "🦅", animal: "Qush", options: ["Bo'ri", "Qush", "Fil", "Mushuk"], correct: 1 },
+            { footprint: "🐎", animal: "Ot", options: ["Echki", "Sichqon", "Ot", "Ayiq"], correct: 2 },
+            { footprint: "🐘", animal: "Fil", options: ["Fil", "Quyon", "Tovuq", "Tulki"], correct: 0 },
+            { footprint: "🐇", animal: "Quyon", options: ["Bo'ri", "Quyon", "Kiyik", "Ayiq"], correct: 1 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('footprint').innerText = q.footprint;
+            const optionsBox = document.getElementById('options');
+            optionsBox.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx) {
+            if (selectedIdx === questions[currentQ].correct) {
+                score += 10;
+                alert("To'g'ri topdingiz! 🎉");
+            } else {
+                alert("Noto'g meyoriy javob! Qaytadan urinib ko'ring.");
+            }
+            document.getElementById('score').innerText = score;
+
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('game-container').innerHTML = `
+                    <h2>O'yin yakunlandi! 🏆</h2>
+                    <p style="font-size: 1.3rem; margin-top: 15px;">Siz to'plagan umumiy ball: <strong>${score}</strong></p>
+                    <button class="btn-reset" onclick="restartGame()">Qayta o'ynash</button>
+                `;
+            }
+        }
+
+        function restartGame() {
+            currentQ = 0;
+            score = 0;
+            document.getElementById('game-container').innerHTML = `
+                <h2>Ushbu iz qaysi hayvonga tegishli?</h2>
+                <div class="footprint-display" id="footprint">🐾</div>
+                <div class="options-grid" id="options"></div>
+                <div class="score-board">Ball: <span id="score">0</span></div>
+            `;
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
